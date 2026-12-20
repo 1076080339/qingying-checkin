@@ -595,7 +595,7 @@ window.APP_CONFIG = {
   };
 
   const $ = (selector) => document.querySelector(selector);
-  const $ = (selector) => [...document.querySelectorAll(selector)];
+  const selectAll = (selector) => [...document.querySelectorAll(selector)];
 
   function pad(number) {
     return String(number).padStart(2, "0");
@@ -671,7 +671,7 @@ window.APP_CONFIG = {
 
   function setMood(value) {
     state.mood = Number(value || 0);
-    $('[data-mood]').forEach((button) => {
+    selectAll('[data-mood]').forEach((button) => {
       button.setAttribute("aria-pressed", String(Number(button.dataset.mood) === state.mood));
     });
   }
@@ -858,12 +858,12 @@ window.APP_CONFIG = {
   }
 
   function showPage(name, resetToday = true) {
-    $('[data-page]').forEach((page) => {
+    selectAll('[data-page]').forEach((page) => {
       const active = page.dataset.page === name;
       page.hidden = !active;
       page.classList.toggle("active", active);
     });
-    $('.bottom-nav [data-target]').forEach((button) => {
+    selectAll('.bottom-nav [data-target]').forEach((button) => {
       const active = button.dataset.target === name;
       button.classList.toggle("active", active);
       if (active) button.setAttribute("aria-current", "page");
@@ -1027,7 +1027,7 @@ window.APP_CONFIG = {
   }
 
   function bindEvents() {
-    $('.bottom-nav [data-target]').forEach((button) => {
+    selectAll('.bottom-nav [data-target]').forEach((button) => {
       button.addEventListener("click", () => {
         showPage(button.dataset.target);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1035,14 +1035,14 @@ window.APP_CONFIG = {
     });
     $("#settingsShortcut").addEventListener("click", () => showPage("settings"));
 
-    $('[data-meal]').forEach((button) => {
+    selectAll('[data-meal]').forEach((button) => {
       button.addEventListener("click", () => {
         const input = $("#foodInput");
         input.value += `${input.value.trim() ? "\n" : ""}${button.dataset.meal}`;
         input.focus();
       });
     });
-    $('[data-mood]').forEach((button) => button.addEventListener("click", () => setMood(button.dataset.mood)));
+    selectAll('[data-mood]').forEach((button) => button.addEventListener("click", () => setMood(button.dataset.mood)));
 
     $("#simpleModeButton").addEventListener("click", () => {
       state.simpleMode = !state.simpleMode;
