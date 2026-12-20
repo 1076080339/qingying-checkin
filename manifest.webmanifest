@@ -1,0 +1,20 @@
+{
+  "name": "轻盈打卡",
+  "short_name": "轻盈打卡",
+  "description": "记录饮食、运动、心情与体重，轻松坚持每一天。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f7f6f1",
+  "theme_color": "#f7f6f1",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
