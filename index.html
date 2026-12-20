@@ -1,0 +1,1117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <base href="/qingying-checkin/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f6f1">
+  <meta name="description" content="轻松记录每天的饮食、运动、心情与体重。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="轻盈打卡">
+  <title>轻盈打卡</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f6f1;
+  --surface: #ffffff;
+  --surface-soft: #eef2ea;
+  --ink: #1e2922;
+  --muted: #6f7b73;
+  --line: #dfe4dc;
+  --brand: #315f43;
+  --brand-strong: #244c34;
+  --brand-soft: #dfe9dc;
+  --warm: #d6955b;
+  --danger: #9b403d;
+  --shadow: 0 16px 36px rgba(39, 64, 48, 0.08);
+  font-family: "Noto Sans SC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html { background: var(--bg); }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, textarea, select { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.app-shell {
+  width: min(100%, 760px);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: max(22px, env(safe-area-inset-top)) 18px calc(104px + env(safe-area-inset-bottom));
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.eyebrow,
+.section-kicker,
+.hero-kicker {
+  margin: 0 0 5px;
+  color: var(--brand);
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+h1, h2, p { margin-top: 0; }
+h1 { margin-bottom: 0; font-size: clamp(1.45rem, 5vw, 2rem); line-height: 1.25; }
+h2 { margin-bottom: 0; font-size: 1.13rem; line-height: 1.4; }
+
+.avatar-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--brand);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sync-dot {
+  position: absolute;
+  right: 0;
+  bottom: 1px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--warm);
+}
+.sync-dot.online { background: #4f9a68; }
+
+.page { animation: page-in .22s ease-out; }
+@keyframes page-in { from { opacity: 0; transform: translateY(5px); } }
+
+.hero-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 20px;
+  padding: 24px;
+  margin-bottom: 16px;
+  border-radius: 24px;
+  background: var(--brand);
+  color: white;
+  box-shadow: var(--shadow);
+}
+.hero-card .hero-kicker { color: #dce9df; }
+.hero-number { margin: 0 0 5px; font-size: 2.8rem; font-weight: 700; line-height: 1; }
+.hero-number small { font-size: .9rem; font-weight: 500; }
+.hero-copy { margin: 0; color: #dce9df; font-size: .83rem; }
+
+.week-dots { display: grid; grid-template-columns: repeat(7, 18px); gap: 5px; }
+.week-dot { display: grid; gap: 5px; justify-items: center; color: #c7d8cc; font-size: .67rem; }
+.week-dot i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.2); }
+.week-dot.done i { background: #f5d7a6; }
+
+.daily-form { display: grid; gap: 16px; }
+
+.section-block {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: 0 9px 26px rgba(39, 64, 48, 0.04);
+}
+
+.section-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 17px;
+}
+.optional-label { color: var(--muted); font-size: .76rem; white-space: nowrap; }
+
+.meal-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.meal-buttons button,
+.mood-grid button {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  cursor: pointer;
+}
+.meal-buttons button { padding: 9px 6px; font-size: .83rem; }
+
+label { display: grid; gap: 8px; color: var(--muted); font-size: .82rem; }
+textarea, input, select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  outline: 0;
+  background: #fbfcfa;
+  color: var(--ink);
+  transition: border-color .15s, box-shadow .15s;
+}
+textarea { min-height: 90px; padding: 13px 14px; resize: vertical; line-height: 1.65; }
+input, select { min-height: 46px; padding: 0 13px; }
+textarea:focus, input:focus, select:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(49, 95, 67, .12);
+}
+
+.mood-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+.mood-grid button { display: grid; gap: 3px; justify-items: center; padding: 10px 3px; }
+.mood-grid button span { font-size: 1.35rem; }
+.mood-grid button small { color: var(--muted); font-size: .67rem; }
+.mood-grid button[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); }
+
+.two-column { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.compact-section { display: grid; gap: 14px; }
+.compact-section .section-heading { margin-bottom: 2px; }
+
+.primary-button,
+.secondary-button,
+.text-button {
+  min-height: 49px;
+  border-radius: 15px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.primary-button { width: 100%; border: 0; background: var(--brand); color: white; box-shadow: 0 10px 20px rgba(49,95,67,.17); }
+.primary-button:hover { background: var(--brand-strong); }
+.secondary-button { width: 100%; border: 1px solid var(--brand); background: transparent; color: var(--brand); }
+.text-button { min-height: auto; border: 0; background: transparent; color: var(--brand); }
+.danger-text { color: var(--danger); }
+.form-message { min-height: 1.35rem; margin: -3px 0 0; color: var(--muted); text-align: center; font-size: .8rem; }
+.form-message.error { color: var(--danger); }
+
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.stats-grid article { padding: 18px; border-radius: 19px; background: var(--brand-soft); }
+.stats-grid span { display: block; margin-bottom: 8px; color: var(--muted); font-size: .78rem; }
+.stats-grid strong { font-size: 1.5rem; }
+
+.history-list { display: grid; }
+.history-item { display: grid; grid-template-columns: 48px 1fr auto; gap: 12px; align-items: start; padding: 15px 0; border-bottom: 1px solid var(--line); }
+.history-item:last-child { border-bottom: 0; }
+.date-tile { display: grid; justify-items: center; padding: 6px; border-radius: 12px; background: var(--surface-soft); }
+.date-tile strong { font-size: 1.1rem; }
+.date-tile small { color: var(--muted); }
+.history-copy strong { display: block; margin-bottom: 5px; }
+.history-copy p { margin: 0; color: var(--muted); font-size: .78rem; line-height: 1.6; }
+.edit-button { border: 0; background: transparent; color: var(--brand); cursor: pointer; }
+.empty-state { padding: 34px 0; color: var(--muted); text-align: center; }
+
+.chart-block + .chart-block { margin-top: 28px; }
+.chart-title { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 14px; color: var(--muted); font-size: .82rem; }
+.chart-title strong { color: var(--ink); }
+.bar-chart, .mood-trend { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; min-height: 155px; align-items: end; }
+.bar-column, .mood-column { display: grid; gap: 7px; justify-items: center; height: 100%; }
+.bar-column { grid-template-rows: 1fr auto; align-items: end; }
+.bar-column i { display: block; width: min(24px, 70%); min-height: 4px; border-radius: 8px 8px 3px 3px; background: var(--brand); }
+.bar-column small, .mood-column small { color: var(--muted); font-size: .68rem; }
+.mood-column { grid-template-rows: 1fr auto; align-items: end; }
+.mood-column span { display: grid; place-items: center; width: 100%; font-size: 1.3rem; }
+
+.weight-list { display: grid; }
+.weight-row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.weight-row:last-child { border-bottom: 0; }
+.weight-row span { color: var(--muted); font-size: .8rem; }
+
+.status-pill { padding: 5px 9px; border-radius: 999px; background: var(--surface-soft); color: var(--muted); font-size: .72rem; }
+.status-pill.online { background: var(--brand-soft); color: var(--brand); }
+.setting-copy, .install-help { color: var(--muted); font-size: .84rem; line-height: 1.7; }
+.account-card #loginPanel, .account-card #accountPanel { display: grid; gap: 12px; }
+.account-email { margin-bottom: 0; font-weight: 700; }
+.install-help { margin: 12px 0 0; }
+
+.bottom-nav {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: min(100%, 760px);
+  padding: 8px 12px max(8px, env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(223,228,220,.85);
+  background: rgba(247,246,241,.92);
+  backdrop-filter: blur(18px);
+  transform: translateX(-50%);
+}
+.bottom-nav button {
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  padding: 6px 3px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: .68rem;
+}
+.bottom-nav svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bottom-nav button.active { color: var(--brand); font-weight: 700; }
+
+.toast {
+  position: fixed;
+  z-index: 50;
+  left: 50%;
+  bottom: calc(90px + env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: calc(100% - 40px);
+  padding: 11px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: white;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 10px);
+  transition: opacity .2s, transform .2s;
+  font-size: .82rem;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 420px) {
+  .app-shell { padding-left: 14px; padding-right: 14px; }
+  .hero-card { grid-template-columns: 1fr; padding: 20px; }
+  .week-dots { grid-template-columns: repeat(7, 1fr); }
+  .section-block { padding: 17px; border-radius: 19px; }
+  .meal-buttons { grid-template-columns: repeat(2, 1fr); }
+  .two-column { grid-template-columns: 1fr; }
+  .mood-grid button small { display: none; }
+  .history-item { grid-template-columns: 44px 1fr auto; gap: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div>
+        <p class="eyebrow" id="dateLabel"></p>
+        <h1 id="pageTitle">今天，照顾好自己</h1>
+      </div>
+      <button class="avatar-button" id="settingsShortcut" type="button" aria-label="打开设置">
+        <span id="avatarText">我</span>
+        <span class="sync-dot" id="syncDot" aria-hidden="true"></span>
+      </button>
+    </header>
+
+    <main>
+      <section class="page active" id="todayPage" data-page="today">
+        <div class="hero-card">
+          <div>
+            <p class="hero-kicker">连续记录</p>
+            <p class="hero-number"><span id="streakValue">0</span><small> 天</small></p>
+            <p class="hero-copy" id="streakCopy">从今天写下第一条记录</p>
+          </div>
+          <div class="week-dots" id="weekDots" aria-label="本周打卡情况"></div>
+        </div>
+
+        <form id="dailyForm" class="daily-form">
+          <section class="section-block">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">饮食</p>
+                <h2>今天吃了什么？</h2>
+              </div>
+              <span class="optional-label">如实记就好</span>
+            </div>
+            <div class="meal-buttons" aria-label="快速添加餐次">
+              <button type="button" data-meal="早餐：">早餐</button>
+              <button type="button" data-meal="午餐：">午餐</button>
+              <button type="button" data-meal="晚餐：">晚餐</button>
+              <button type="button" data-meal="加餐：">加餐</button>
+            </div>
+            <label class="sr-only" for="foodInput">今天吃了什么</label>
+            <textarea id="foodInput" rows="5" placeholder="例如：早餐鸡蛋和咖啡&#10;午餐米饭、青菜、鸡胸肉"></textarea>
+          </section>
+
+          <section class="section-block">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">状态</p>
+                <h2>今天感觉怎么样？</h2>
+              </div>
+            </div>
+            <div class="mood-grid" role="group" aria-label="选择心情">
+              <button type="button" data-mood="1" aria-pressed="false"><span>😞</span><small>低落</small></button>
+              <button type="button" data-mood="2" aria-pressed="false"><span>😕</span><small>有点累</small></button>
+              <button type="button" data-mood="3" aria-pressed="false"><span>😐</span><small>平常</small></button>
+              <button type="button" data-mood="4" aria-pressed="false"><span>🙂</span><small>不错</small></button>
+              <button type="button" data-mood="5" aria-pressed="false"><span>😄</span><small>开心</small></button>
+            </div>
+          </section>
+
+          <section class="section-block compact-section">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">活动</p>
+                <h2>今天动了多少？</h2>
+              </div>
+              <span class="optional-label">选填</span>
+            </div>
+            <div class="two-column">
+              <label>
+                <span>运动方式</span>
+                <select id="exerciseInput">
+                  <option value="">没有 / 暂不填</option>
+                  <option>走路</option>
+                  <option>跑步</option>
+                  <option>骑行</option>
+                  <option>力量训练</option>
+                  <option>瑜伽 / 拉伸</option>
+                  <option>球类 / 游泳</option>
+                  <option>其他</option>
+                </select>
+              </label>
+              <label>
+                <span>时长（分钟）</span>
+                <input id="minutesInput" type="number" min="0" max="600" inputmode="numeric" placeholder="例如 30">
+              </label>
+            </div>
+          </section>
+
+          <section class="section-block compact-section optional-fields" id="optionalFields">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">身体</p>
+                <h2>更多记录</h2>
+              </div>
+              <span class="optional-label">选填</span>
+            </div>
+            <div class="two-column">
+              <label>
+                <span>体重（kg）</span>
+                <input id="weightInput" type="number" min="20" max="300" step="0.1" inputmode="decimal" placeholder="不想称就留空">
+              </label>
+              <label>
+                <span>睡眠（小时）</span>
+                <input id="sleepInput" type="number" min="0" max="24" step="0.5" inputmode="decimal" placeholder="例如 7.5">
+              </label>
+            </div>
+            <label>
+              <span>给今天留一句话</span>
+              <textarea id="noteInput" rows="3" placeholder="今天最想记住的一件事"></textarea>
+            </label>
+          </section>
+
+          <button class="text-button" id="simpleModeButton" type="button">切换到 30 秒模式</button>
+          <button class="primary-button" type="submit">保存今天</button>
+          <p class="form-message" id="formMessage" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="page" id="historyPage" data-page="history" hidden>
+        <div class="stats-grid">
+          <article>
+            <span>本周打卡</span>
+            <strong id="weekCheckins">0 / 7</strong>
+          </article>
+          <article>
+            <span>本周运动</span>
+            <strong id="weekMinutes">0 分</strong>
+          </article>
+        </div>
+        <section class="section-block history-section">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">记录</p>
+              <h2>最近的日子</h2>
+            </div>
+          </div>
+          <div class="history-list" id="historyList"></div>
+        </section>
+      </section>
+
+      <section class="page" id="progressPage" data-page="progress" hidden>
+        <section class="section-block">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">趋势</p>
+              <h2>最近 7 天</h2>
+            </div>
+          </div>
+          <div class="chart-block">
+            <div class="chart-title"><span>运动时长</span><strong id="chartMinutesTotal">0 分钟</strong></div>
+            <div class="bar-chart" id="minutesChart" aria-label="最近七天运动时长"></div>
+          </div>
+          <div class="chart-block">
+            <div class="chart-title"><span>心情变化</span><strong id="moodAverage">暂无</strong></div>
+            <div class="mood-trend" id="moodTrend" aria-label="最近七天心情变化"></div>
+          </div>
+        </section>
+        <section class="section-block">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">体重</p>
+              <h2>最近记录</h2>
+            </div>
+          </div>
+          <div id="weightTrend"></div>
+        </section>
+      </section>
+
+      <section class="page" id="settingsPage" data-page="settings" hidden>
+        <section class="section-block account-card">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">账户</p>
+              <h2>云端同步</h2>
+            </div>
+            <span class="status-pill" id="cloudStatus">仅本机</span>
+          </div>
+          <p class="setting-copy" id="accountCopy">登录后，手机和电脑会看到同一份记录。</p>
+          <div id="loginPanel">
+            <label>
+              <span>邮箱</span>
+              <input id="emailInput" type="email" autocomplete="email" placeholder="你的邮箱地址">
+            </label>
+            <button class="primary-button" id="loginButton" type="button">发送登录链接</button>
+          </div>
+          <div id="accountPanel" hidden>
+            <p class="account-email" id="accountEmail"></p>
+            <button class="secondary-button" id="syncButton" type="button">立即同步</button>
+            <button class="text-button danger-text" id="logoutButton" type="button">退出登录</button>
+          </div>
+          <p class="form-message" id="accountMessage" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="section-block">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">手机</p>
+              <h2>添加到主屏幕</h2>
+            </div>
+          </div>
+          <p class="setting-copy">安装后会像普通 App 一样出现在手机桌面。</p>
+          <button class="secondary-button" id="installButton" type="button">安装轻盈打卡</button>
+          <p class="install-help" id="installHelp">iPhone：用 Safari 打开，点“分享”→“添加到主屏幕”。</p>
+        </section>
+
+        <section class="section-block">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">数据</p>
+              <h2>备份记录</h2>
+            </div>
+          </div>
+          <button class="secondary-button" id="exportButton" type="button">导出备份</button>
+        </section>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="主要导航">
+      <button type="button" data-target="today" class="active" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.35-7-11a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10c0 6.65-7 11-7 11Z"/></svg>
+        <span>今天</span>
+      </button>
+      <button type="button" data-target="history">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1Z"/></svg>
+        <span>记录</span>
+      </button>
+      <button type="button" data-target="progress">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19V3"/></svg>
+        <span>趋势</span>
+      </button>
+      <button type="button" data-target="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5ZM19 13.5l2-1.5-2-1.5-.5-1.25.5-2.45-2.45-.3L15.5 5 14 3l-2 1-2-1-1.5 2-1.05 1.5L5 6.8l.5 2.45L5 10.5 3 12l2 1.5.5 1.25L5 17.2l2.45.3L8.5 19 10 21l2-1 2 1 1.5-2 1.05-1.5 2.45-.3-.5-2.45.5-1.25Z"/></svg>
+        <span>我的</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.48.1/dist/umd/supabase.min.js" defer></script>
+  <script>
+window.APP_CONFIG = {
+  supabaseUrl: "https://jpybxqrwydakuayodrgi.supabase.co",
+  supabaseAnonKey: "sb_publishable_jizuhjFXv73kVT2MWdAH7w_5FnOJkdP"
+};
+
+  </script>
+  <script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "qingying-checkin-records-v1";
+  const moodFaces = { 1: "😞", 2: "😕", 3: "😐", 4: "🙂", 5: "😄" };
+  const weekdays = ["日", "一", "二", "三", "四", "五", "六"];
+  const pageTitles = {
+    today: "今天，照顾好自己",
+    history: "每一天都算数",
+    progress: "看看自己的节奏",
+    settings: "让记录更安心"
+  };
+
+  const state = {
+    records: loadLocalRecords(),
+    activeDate: dateKey(new Date()),
+    mood: 0,
+    simpleMode: false,
+    supabase: null,
+    user: null,
+    installPrompt: null,
+    syncing: false
+  };
+
+  const $ = (selector) => document.querySelector(selector);
+  const $ = (selector) => [...document.querySelectorAll(selector)];
+
+  function pad(number) {
+    return String(number).padStart(2, "0");
+  }
+
+  function dateKey(date) {
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  }
+
+  function parseDate(key) {
+    const [year, month, day] = key.split("-").map(Number);
+    return new Date(year, month - 1, day);
+  }
+
+  function formatDate(key) {
+    const date = parseDate(key);
+    return `${date.getMonth() + 1}月${date.getDate()}日`;
+  }
+
+  function loadLocalRecords() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveLocalRecords() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+  }
+
+  function isComplete(record) {
+    return Boolean(record && (
+      record.food || record.exercise || Number(record.minutes) || Number(record.mood) ||
+      record.note || record.weight !== "" && record.weight != null ||
+      record.sleep !== "" && record.sleep != null
+    ));
+  }
+
+  function getWeek(anchor = new Date()) {
+    const start = new Date(anchor);
+    start.setHours(0, 0, 0, 0);
+    start.setDate(start.getDate() + (start.getDay() === 0 ? -6 : 1 - start.getDay()));
+    return Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(start);
+      date.setDate(start.getDate() + index);
+      return date;
+    });
+  }
+
+  function getRecentDays(count = 7) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return Array.from({ length: count }, (_, index) => {
+      const date = new Date(today);
+      date.setDate(today.getDate() - (count - 1 - index));
+      return date;
+    });
+  }
+
+  function getStreak() {
+    let total = 0;
+    const cursor = new Date();
+    cursor.setHours(0, 0, 0, 0);
+    if (!isComplete(state.records[dateKey(cursor)])) cursor.setDate(cursor.getDate() - 1);
+    while (isComplete(state.records[dateKey(cursor)])) {
+      total += 1;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return total;
+  }
+
+  function setMood(value) {
+    state.mood = Number(value || 0);
+    $('[data-mood]').forEach((button) => {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.mood) === state.mood));
+    });
+  }
+
+  function loadForm(key) {
+    state.activeDate = key;
+    const record = state.records[key] || {};
+    $("#foodInput").value = record.food || "";
+    $("#exerciseInput").value = record.exercise || "";
+    $("#minutesInput").value = record.minutes ?? "";
+    $("#weightInput").value = record.weight ?? "";
+    $("#sleepInput").value = record.sleep ?? "";
+    $("#noteInput").value = record.note || "";
+    setMood(record.mood || 0);
+    $("#formMessage").textContent = isComplete(record) ? "已载入这一天的记录" : "";
+    $("#pageTitle").textContent = key === dateKey(new Date()) ? pageTitles.today : `修改 ${formatDate(key)} 的记录`;
+  }
+
+  function recordFromForm() {
+    return {
+      food: $("#foodInput").value.trim(),
+      exercise: $("#exerciseInput").value,
+      minutes: $("#minutesInput").value === "" ? "" : Number($("#minutesInput").value),
+      weight: $("#weightInput").value === "" ? "" : Number($("#weightInput").value),
+      sleep: $("#sleepInput").value === "" ? "" : Number($("#sleepInput").value),
+      mood: state.mood,
+      note: $("#noteInput").value.trim(),
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  function updateHeader() {
+    const today = new Date();
+    $("#dateLabel").textContent = `${today.getFullYear()}年${today.getMonth() + 1}月${today.getDate()}日 · 星期${weekdays[today.getDay()]}`;
+  }
+
+  function renderOverview() {
+    const streak = getStreak();
+    $("#streakValue").textContent = streak;
+    $("#streakCopy").textContent = streak ? "保持这个小小的节奏" : "从今天写下第一条记录";
+
+    const week = getWeek();
+    const weekRecords = week.map((date) => state.records[dateKey(date)]);
+    const checkins = weekRecords.filter(isComplete).length;
+    const minutes = weekRecords.reduce((total, record) => total + Number(record?.minutes || 0), 0);
+    $("#weekCheckins").textContent = `${checkins} / 7`;
+    $("#weekMinutes").textContent = `${minutes} 分`;
+
+    const weekDots = $("#weekDots");
+    weekDots.replaceChildren(...week.map((date) => {
+      const item = document.createElement("span");
+      item.className = `week-dot${isComplete(state.records[dateKey(date)]) ? " done" : ""}`;
+      const label = document.createElement("span");
+      label.textContent = weekdays[date.getDay()];
+      const dot = document.createElement("i");
+      dot.setAttribute("aria-hidden", "true");
+      item.append(label, dot);
+      return item;
+    }));
+  }
+
+  function renderHistory() {
+    const container = $("#historyList");
+    const entries = Object.entries(state.records)
+      .filter(([, record]) => isComplete(record))
+      .sort(([a], [b]) => b.localeCompare(a));
+
+    if (!entries.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "还没有记录，今天写下第一条吧。";
+      container.replaceChildren(empty);
+      return;
+    }
+
+    const items = entries.slice(0, 60).map(([key, record]) => {
+      const date = parseDate(key);
+      const item = document.createElement("article");
+      item.className = "history-item";
+
+      const dateTile = document.createElement("div");
+      dateTile.className = "date-tile";
+      const day = document.createElement("strong");
+      day.textContent = date.getDate();
+      const month = document.createElement("small");
+      month.textContent = `${date.getMonth() + 1}月`;
+      dateTile.append(day, month);
+
+      const copy = document.createElement("div");
+      copy.className = "history-copy";
+      const title = document.createElement("strong");
+      const details = [
+        record.mood ? moodFaces[record.mood] : "",
+        record.exercise ? `${record.exercise} ${Number(record.minutes || 0)} 分` : "",
+        record.weight !== "" && record.weight != null ? `${record.weight} kg` : ""
+      ].filter(Boolean).join(" · ");
+      title.textContent = `星期${weekdays[date.getDay()]}${details ? ` · ${details}` : ""}`;
+      const summary = document.createElement("p");
+      summary.textContent = record.food ? record.food.replace(/\n/g, "；") : record.note || "完成了当天记录";
+      copy.append(title, summary);
+
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "edit-button";
+      edit.textContent = "编辑";
+      edit.addEventListener("click", () => {
+        loadForm(key);
+        showPage("today", false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      item.append(dateTile, copy, edit);
+      return item;
+    });
+    container.replaceChildren(...items);
+  }
+
+  function renderProgress() {
+    const days = getRecentDays(7);
+    const values = days.map((date) => Number(state.records[dateKey(date)]?.minutes || 0));
+    const max = Math.max(30, ...values);
+    const total = values.reduce((sum, value) => sum + value, 0);
+    $("#chartMinutesTotal").textContent = `${total} 分钟`;
+
+    const bars = days.map((date, index) => {
+      const column = document.createElement("div");
+      column.className = "bar-column";
+      const bar = document.createElement("i");
+      bar.style.height = `${Math.max(4, Math.round(values[index] / max * 115))}px`;
+      bar.setAttribute("aria-label", `星期${weekdays[date.getDay()]} ${values[index]} 分钟`);
+      const label = document.createElement("small");
+      label.textContent = `周${weekdays[date.getDay()]}`;
+      column.append(bar, label);
+      return column;
+    });
+    $("#minutesChart").replaceChildren(...bars);
+
+    const moodValues = days.map((date) => Number(state.records[dateKey(date)]?.mood || 0));
+    const validMoods = moodValues.filter(Boolean);
+    $("#moodAverage").textContent = validMoods.length ? `平均 ${moodFaces[Math.round(validMoods.reduce((a, b) => a + b, 0) / validMoods.length)]}` : "暂无";
+    const moodItems = days.map((date, index) => {
+      const column = document.createElement("div");
+      column.className = "mood-column";
+      const face = document.createElement("span");
+      face.textContent = moodValues[index] ? moodFaces[moodValues[index]] : "·";
+      const label = document.createElement("small");
+      label.textContent = `周${weekdays[date.getDay()]}`;
+      column.append(face, label);
+      return column;
+    });
+    $("#moodTrend").replaceChildren(...moodItems);
+
+    const weights = Object.entries(state.records)
+      .filter(([, record]) => record.weight !== "" && record.weight != null)
+      .sort(([a], [b]) => b.localeCompare(a))
+      .slice(0, 8);
+    const weightContainer = $("#weightTrend");
+    if (!weights.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "体重是选填项，不称也完全没关系。";
+      weightContainer.replaceChildren(empty);
+    } else {
+      const list = document.createElement("div");
+      list.className = "weight-list";
+      weights.forEach(([key, record]) => {
+        const row = document.createElement("div");
+        row.className = "weight-row";
+        const date = document.createElement("span");
+        date.textContent = formatDate(key);
+        const value = document.createElement("strong");
+        value.textContent = `${record.weight} kg`;
+        row.append(date, value);
+        list.append(row);
+      });
+      weightContainer.replaceChildren(list);
+    }
+  }
+
+  function renderAll() {
+    renderOverview();
+    renderHistory();
+    renderProgress();
+  }
+
+  function showPage(name, resetToday = true) {
+    $('[data-page]').forEach((page) => {
+      const active = page.dataset.page === name;
+      page.hidden = !active;
+      page.classList.toggle("active", active);
+    });
+    $('.bottom-nav [data-target]').forEach((button) => {
+      const active = button.dataset.target === name;
+      button.classList.toggle("active", active);
+      if (active) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
+    if (name === "today" && resetToday) loadForm(dateKey(new Date()));
+    else $("#pageTitle").textContent = pageTitles[name];
+    if (name === "history") renderHistory();
+    if (name === "progress") renderProgress();
+  }
+
+  function showToast(message) {
+    const toast = $("#toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => toast.classList.remove("show"), 2400);
+  }
+
+  function cloudConfigured() {
+    const config = window.APP_CONFIG || {};
+    return Boolean(config.supabaseUrl && config.supabaseAnonKey && window.supabase?.createClient);
+  }
+
+  async function initCloud() {
+    if (!cloudConfigured()) {
+      updateAccountUI();
+      return;
+    }
+    const config = window.APP_CONFIG;
+    state.supabase = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+    const { data } = await state.supabase.auth.getSession();
+    state.user = data.session?.user || null;
+    state.supabase.auth.onAuthStateChange(async (_event, session) => {
+      state.user = session?.user || null;
+      updateAccountUI();
+      if (state.user) await syncRecords();
+    });
+    updateAccountUI();
+    if (state.user) await syncRecords();
+  }
+
+  function updateAccountUI() {
+    const configured = cloudConfigured();
+    const loggedIn = Boolean(state.user);
+    $("#loginPanel").hidden = !configured || loggedIn;
+    $("#accountPanel").hidden = !loggedIn;
+    $("#cloudStatus").textContent = loggedIn ? "已同步" : configured ? "未登录" : "待上线";
+    $("#cloudStatus").classList.toggle("online", loggedIn);
+    $("#syncDot").classList.toggle("online", loggedIn);
+    $("#accountCopy").textContent = !configured
+      ? "云端服务会在上线时启用。当前记录已安全保存在这台设备。"
+      : loggedIn ? "记录会自动同步到你的账户。" : "用邮箱登录后，手机和电脑会看到同一份记录。";
+    if (loggedIn) {
+      $("#accountEmail").textContent = state.user.email || "已登录";
+      $("#avatarText").textContent = (state.user.email || "我").slice(0, 1).toUpperCase();
+    }
+  }
+
+  function toCloudRow(key, record) {
+    return {
+      user_id: state.user.id,
+      record_date: key,
+      food: record.food || "",
+      exercise: record.exercise || "",
+      minutes: record.minutes === "" ? null : Number(record.minutes),
+      weight: record.weight === "" ? null : Number(record.weight),
+      sleep: record.sleep === "" ? null : Number(record.sleep),
+      mood: record.mood ? Number(record.mood) : null,
+      note: record.note || "",
+      updated_at: record.updatedAt || new Date().toISOString()
+    };
+  }
+
+  function fromCloudRow(row) {
+    return {
+      food: row.food || "",
+      exercise: row.exercise || "",
+      minutes: row.minutes ?? "",
+      weight: row.weight ?? "",
+      sleep: row.sleep ?? "",
+      mood: row.mood || 0,
+      note: row.note || "",
+      updatedAt: row.updated_at
+    };
+  }
+
+  async function syncRecords() {
+    if (!state.supabase || !state.user || state.syncing) return;
+    state.syncing = true;
+    $("#accountMessage").textContent = "正在同步…";
+    try {
+      const { data: remoteRows, error: loadError } = await state.supabase
+        .from("daily_records")
+        .select("*")
+        .eq("user_id", state.user.id);
+      if (loadError) throw loadError;
+
+      (remoteRows || []).forEach((row) => {
+        const local = state.records[row.record_date];
+        if (!local || new Date(row.updated_at) > new Date(local.updatedAt || 0)) {
+          state.records[row.record_date] = fromCloudRow(row);
+        }
+      });
+      saveLocalRecords();
+
+      const rows = Object.entries(state.records)
+        .filter(([, record]) => isComplete(record))
+        .map(([key, record]) => toCloudRow(key, record));
+      if (rows.length) {
+        const { error: saveError } = await state.supabase
+          .from("daily_records")
+          .upsert(rows, { onConflict: "user_id,record_date" });
+        if (saveError) throw saveError;
+      }
+      renderAll();
+      loadForm(state.activeDate);
+      $("#accountMessage").textContent = "刚刚同步完成";
+    } catch (error) {
+      console.error(error);
+      $("#accountMessage").textContent = "同步暂时失败，本机记录仍然保留。";
+      $("#accountMessage").classList.add("error");
+    } finally {
+      state.syncing = false;
+    }
+  }
+
+  async function saveRecordToCloud(key, record) {
+    if (!state.supabase || !state.user) return;
+    const { error } = await state.supabase
+      .from("daily_records")
+      .upsert(toCloudRow(key, record), { onConflict: "user_id,record_date" });
+    if (error) throw error;
+  }
+
+  async function login() {
+    const email = $("#emailInput").value.trim();
+    if (!email) {
+      $("#accountMessage").textContent = "请先填写邮箱。";
+      return;
+    }
+    $("#accountMessage").textContent = "正在发送…";
+    const redirectTo = `${location.origin}${location.pathname}`;
+    const { error } = await state.supabase.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: redirectTo, shouldCreateUser: true }
+    });
+    $("#accountMessage").textContent = error ? `发送失败：${error.message}` : "登录链接已发送，请去邮箱里点开。";
+    $("#accountMessage").classList.toggle("error", Boolean(error));
+  }
+
+  function exportData() {
+    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), records: state.records }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `轻盈打卡备份-${dateKey(new Date())}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    showToast("备份已导出");
+  }
+
+  function bindEvents() {
+    $('.bottom-nav [data-target]').forEach((button) => {
+      button.addEventListener("click", () => {
+        showPage(button.dataset.target);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+    $("#settingsShortcut").addEventListener("click", () => showPage("settings"));
+
+    $('[data-meal]').forEach((button) => {
+      button.addEventListener("click", () => {
+        const input = $("#foodInput");
+        input.value += `${input.value.trim() ? "\n" : ""}${button.dataset.meal}`;
+        input.focus();
+      });
+    });
+    $('[data-mood]').forEach((button) => button.addEventListener("click", () => setMood(button.dataset.mood)));
+
+    $("#simpleModeButton").addEventListener("click", () => {
+      state.simpleMode = !state.simpleMode;
+      $("#optionalFields").hidden = state.simpleMode;
+      $("#simpleModeButton").textContent = state.simpleMode ? "展开完整记录" : "切换到 30 秒模式";
+    });
+
+    $("#dailyForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const record = recordFromForm();
+      const message = $("#formMessage");
+      message.classList.remove("error");
+      if (!isComplete(record)) {
+        message.textContent = "先写一点饮食，或选一个心情吧。";
+        message.classList.add("error");
+        return;
+      }
+      state.records[state.activeDate] = record;
+      saveLocalRecords();
+      renderAll();
+      message.textContent = "保存好了，今天的打卡完成 ✓";
+      showToast("记录已保存");
+      try {
+        await saveRecordToCloud(state.activeDate, record);
+      } catch (error) {
+        console.error(error);
+        message.textContent = "已保存在本机，云端稍后重试。";
+      }
+    });
+
+    $("#loginButton").addEventListener("click", login);
+    $("#syncButton").addEventListener("click", syncRecords);
+    $("#logoutButton").addEventListener("click", async () => {
+      await state.supabase?.auth.signOut();
+      state.user = null;
+      updateAccountUI();
+    });
+    $("#exportButton").addEventListener("click", exportData);
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      state.installPrompt = event;
+      $("#installButton").hidden = false;
+    });
+    $("#installButton").addEventListener("click", async () => {
+      if (state.installPrompt) {
+        await state.installPrompt.prompt();
+        state.installPrompt = null;
+      } else {
+        showToast("请用浏览器菜单选择“添加到主屏幕”");
+      }
+    });
+  }
+
+  async function start() {
+    updateHeader();
+    bindEvents();
+    loadForm(state.activeDate);
+    renderAll();
+    updateAccountUI();
+    await initCloud();
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("./sw.js").catch(console.error);
+    }
+  }
+
+  start();
+})();
+
+  </script>
+</body>
+</html>
